@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIMPEG Multi-Studi Kasus — Sistem Informasi Kepegawaian</title>
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-surface: #fafafa;
+      --bg-muted: #f3f1f2;
+      --text-main: #111111;
+      --text-muted: #555555;
+      --accent: #7f1d1d;
+      --accent-hover: #5c1212;
+      --accent-soft: #fdf2f2;
+      --border: #ded8d9;
+      --border-strong: #111111;
+      --status-ok-bg: #eef7f0;
+      --status-ok-text: #166534;
+      --status-warn-bg: #fef9e7;
+      --status-warn-text: #854d0e;
+      --status-off-bg: #f3f4f6;
+      --status-off-text: #374151;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background-color: var(--text-main);
+      color: var(--bg-page);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 3px solid var(--accent);
+    }
+
+    .brand-box {
+      border-bottom: 1px solid #2e2e2e;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 3px;
+      margin-bottom: 8px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #cccccc;
+      margin-top: 4px;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #aaaaaa;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .case-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .case-btn {
+      width: 100%;
+      text-align: left;
+      background-color: #1c1c1c;
+      color: #f5f5f5;
+      border: 1px solid #333333;
+      border-left: 4px solid transparent;
+      padding: 12px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .case-btn:hover {
+      background-color: #262626;
+      border-color: #555555;
+    }
+
+    .case-btn.active {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      border-color: var(--bg-page);
+      border-left: 4px solid var(--accent);
+    }
+
+    .case-btn-title {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .case-btn-meta {
+      display: block;
+      font-size: 11px;
+      margin-top: 2px;
+      opacity: 0.78;
+    }
+
+    .sidebar-footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid #2e2e2e;
+      font-size: 12px;
+      color: #bbbbbb;
+    }
+
+    /* Main Content */
+    .main-area {
+      padding: 28px 32px;
+      background-color: var(--bg-page);
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--border-strong);
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .page-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-muted);
+    }
+
+    .btn-danger {
+      background-color: #ffffff;
+      color: var(--accent);
+      border-color: var(--accent);
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-danger:hover {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-edit {
+      background-color: #ffffff;
+      color: var(--text-main);
+      border-color: #888888;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-edit:hover {
+      border-color: var(--text-main);
+      background-color: var(--bg-muted);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--text-main);
+      padding: 16px 18px;
+      border-radius: 4px;
+    }
+
+    .stat-card.accent-top {
+      border-top-color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 6px;
+      color: var(--text-main);
+    }
+
+    .stat-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 12px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .input-control,
+    .select-control {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      background-color: #ffffff;
+      color: var(--text-main);
+      border: 1px solid #bdb7b8;
+      border-radius: 4px;
+    }
+
+    .input-control:focus,
+    .select-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(127, 29, 29, 0.12);
+    }
+
+    /* Table */
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow-x: auto;
+      background-color: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    thead th {
+      background-color: var(--text-main);
+      color: #ffffff;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      padding: 12px 14px;
+      font-weight: 700;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    tbody td {
+      padding: 12px 14px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background-color: var(--accent-soft);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-aktif {
+      background-color: var(--status-ok-bg);
+      color: var(--status-ok-text);
+      border: 1px solid #bbf7d0;
+    }
+
+    .badge-izin {
+      background-color: var(--status-warn-bg);
+      color: var(--status-warn-text);
+      border: 1px solid #fde68a;
+    }
+
+    .badge-nonaktif {
+      background-color: var(--status-off-bg);
+      color: var(--status-off-text);
+      border: 1px solid #d1d5db;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(17, 17, 17, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: #ffffff;
+      border: 2px solid var(--text-main);
+      border-top: 5px solid var(--accent);
+      border-radius: 4px;
+      width: 100%;
+      max-width: 520px;
+      padding: 22px 24px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .close-btn:hover {
+      color: var(--accent);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-main);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 960px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: none;
+        border-bottom: 3px solid var(--accent);
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .main-area {
+        padding: 18px 16px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-box">
+          <span class="brand-badge">SIMPEG v1.0</span>
+          <div class="brand-title">Kepegawaian Terpadu</div>
+          <div class="brand-sub">Multi-Studi Kasus • HTML &amp; CSS</div>
+        </div>
+
+        <div class="nav-label">Pilih Studi Kasus</div>
+        <div class="case-list" id="caseList"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        Data tersimpan otomatis di browser (<code>localStorage</code>) per studi kasus.
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="caseTitle">Memuat...</h1>
+          <p class="page-desc" id="caseDesc"></p>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn-primary" id="btnAdd">+ Tambah Data</button>
+          <button type="button" class="btn btn-secondary" id="btnExport">Export CSV</button>
+          <button type="button" class="btn btn-secondary" id="btnReset">Reset Default</button>
+        </div>
+      </header>
+
+      <section class="stats-grid" aria-label="Ringkasan Kepegawaian">
+        <div class="stat-card accent-top">
+          <div class="stat-label" id="statLabel1">Total Personil</div>
+          <div class="stat-value" id="statVal1">0</div>
+          <div class="stat-note">Terdaftar pada unit aktif</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Status Aktif</div>
+          <div class="stat-value" id="statVal2">0</div>
+          <div class="stat-note">Siap bertugas / operasional</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Izin / Cuti</div>
+          <div class="stat-value" id="statVal3">0</div>
+          <div class="stat-note">Jadwal pengganti terpantau</div>
+        </div>
+        <div class="stat-card accent-top">
+          <div class="stat-label">Rata-Rata Kehadiran</div>
+          <div class="stat-value" id="statVal4">0%</div>
+          <div class="stat-note">Rekap bulan berjalan</div>
+        </div>
+      </section>
+
+      <section class="filter-bar" aria-label="Pencarian dan Filter">
+        <input
+          type="text"
+          id="searchInput"
+          class="input-control"
+          placeholder="Cari nama, ID, atau penugasan..."
+        />
+        <select id="roleFilter" class="select-control" aria-label="Filter Jabatan atau Peran">
+          <option value="">Semua Jabatan / Peran</option>
+        </select>
+        <select id="statusFilter" class="select-control" aria-label="Filter Status">
+          <option value="">Semua Status</option>
+          <option value="Aktif">Aktif</option>
+          <option value="Izin / Cuti">Izin / Cuti</option>
+          <option value="Nonaktif">Nonaktif</option>
+        </select>
+      </section>
+
+      <section class="table-wrap" aria-label="Daftar Personil">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nama Lengkap</th>
+              <th id="thRole">Jabatan</th>
+              <th id="thAssignment">Penugasan</th>
+              <th>Kehadiran</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Tambah / Edit -->
+  <div class="modal-backdrop" id="formModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Tambah Data</h2>
+        <button type="button" class="close-btn" id="closeModalBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="pegawaiForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="empId">ID Personil</label>
+            <input type="text" id="empId" class="input-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="empStatus">Status</label>
+            <select id="empStatus" class="select-control" required>
+              <option value="Aktif">Aktif</option>
+              <option value="Izin / Cuti">Izin / Cuti</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="empName">Nama Lengkap</label>
+          <input type="text" id="empName" class="input-control" placeholder="Masukkan nama lengkap" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" id="labelRole" for="empRole">Jabatan</label>
+            <select id="empRole" class="select-control" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="empAttendance">Kehadiran (%)</label>
+            <input type="number" id="empAttendance" class="input-control" min="0" max="100" value="95" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" id="labelAssignment" for="empAssignment">Penugasan</label>
+          <input type="text" id="empAssignment" class="input-control" placeholder="Contoh: Shift Siang / Booth Utama" required />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelModalBtn">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const CASE_STUDIES = {
+      rental: {
+        title: "Rental Kendaraan",
+        desc: "Pengelolaan personil cabang penyewaan kendaraan",
+        roleLabel: "Jabatan",
+        assignmentLabel: "Penugasan",
+        roles: ["Kasir", "Petugas Lapangan", "Koordinator Armada", "Teknisi", "Supervisor"],
+        employees: [
+          { id: "RN-001", name: "Andi Pratama", role: "Supervisor", assignment: "Cabang Utama", attendance: 98, status: "Aktif" },
+          { id: "RN-002", name: "Siti Rahma", role: "Kasir", assignment: "Loket Reservasi", attendance: 96, status: "Aktif" },
+          { id: "RN-003", name: "Budi Santoso", role: "Petugas Lapangan", assignment: "Area Pengambilan", attendance: 93, status: "Izin / Cuti" },
+          { id: "RN-004", name: "Dewi Lestari", role: "Teknisi", assignment: "Garasi Utama", attendance: 97, status: "Aktif" }
+        ]
+      },
+      hotel: {
+        title: "Hotel",
+        desc: "Pengelolaan sumber daya manusia operasional hotel",
+        roleLabel: "Peran",
+        assignmentLabel: "Bagian",
+        roles: ["Resepsionis", "Housekeeping", "Bellboy", "Koki", "Manager Lantai"],
+        employees: [
+          { id: "HT-001", name: "Maya Putri", role: "Resepsionis", assignment: "Front Office", attendance: 99, status: "Aktif" },
+          { id: "HT-002", name: "Rizky Hidayat", role: "Bellboy", assignment: "Lobby Utama", attendance: 95, status: "Aktif" },
+          { id: "HT-003", name: "Nur Aini", role: "Housekeeping", assignment: "Lantai 2—5", attendance: 92, status: "Izin / Cuti" },
+          { id: "HT-004", name: "Agus Wijaya", role: "Koki", assignment: "Restaurant", attendance: 97, status: "Aktif" }
+        ]
+      },
+      retail: {
+        title: "Retail / Toko",
+        desc: "Pengelolaan personil toko dan layanan pelanggan",
+        roleLabel: "Jabatan",
+        assignmentLabel: "Penugasan",
+        roles: ["Kasir", "Pramuniaga", "Staf Gudang", "Supervisor", "Visual Merchandiser"],
+        employees: [
+          { id: "RT-001", name: "Fajar Nugroho", role: "Supervisor", assignment: "Lantai Utama", attendance: 98, status: "Aktif" },
+          { id: "RT-002", name: "Linda Oktavia", role: "Kasir", assignment: "Kasir 1", attendance: 96, status: "Aktif" },
+          { id: "RT-003", name: "Yusuf Maulana", role: "Staf Gudang", assignment: "Gudang Pusat", attendance: 91, status: "Nonaktif" },
+          { id: "RT-004", name: "Nadya Sari", role: "Pramuniaga", assignment: "Area Fashion", attendance: 94, status: "Izin / Cuti" }
+        ]
+      }
+    };
+
+    const STORAGE_PREFIX = "simpeg-";
+    let activeCase = "rental";
+    let editingId = null;
+
+    const el = {
+      caseList: document.getElementById("caseList"),
+      caseTitle: document.getElementById("caseTitle"),
+      caseDesc: document.getElementById("caseDesc"),
+      statVal1: document.getElementById("statVal1"),
+      statVal2: document.getElementById("statVal2"),
+      statVal3: document.getElementById("statVal3"),
+      statVal4: document.getElementById("statVal4"),
+      searchInput: document.getElementById("searchInput"),
+      roleFilter: document.getElementById("roleFilter"),
+      statusFilter: document.getElementById("statusFilter"),
+      tableBody: document.getElementById("tableBody"),
+      thRole: document.getElementById("thRole"),
+      thAssignment: document.getElementById("thAssignment"),
+      btnAdd: document.getElementById("btnAdd"),
+      btnExport: document.getElementById("btnExport"),
+      btnReset: document.getElementById("btnReset"),
+      modal: document.getElementById("formModal"),
+      modalTitle: document.getElementById("modalTitle"),
+      closeModalBtn: document.getElementById("closeModalBtn"),
+      cancelModalBtn: document.getElementById("cancelModalBtn"),
+      form: document.getElementById("pegawaiForm"),
+      empId: document.getElementById("empId"),
+      empName: document.getElementById("empName"),
+      empStatus: document.getElementById("empStatus"),
+      empRole: document.getElementById("empRole"),
+      empAttendance: document.getElementById("empAttendance"),
+      empAssignment: document.getElementById("empAssignment"),
+      labelRole: document.getElementById("labelRole"),
+      labelAssignment: document.getElementById("labelAssignment")
+    };
+
+    function getEmployees() {
+      const saved = localStorage.getItem(STORAGE_PREFIX + activeCase);
+      if (!saved) return CASE_STUDIES[activeCase].employees.map(item => ({ ...item }));
+      try {
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : CASE_STUDIES[activeCase].employees.map(item => ({ ...item }));
+      } catch (error) {
+        return CASE_STUDIES[activeCase].employees.map(item => ({ ...item }));
+      }
+    }
+
+    function saveEmployees(employees) {
+      localStorage.setItem(STORAGE_PREFIX + activeCase, JSON.stringify(employees));
+    }
+
+    function renderCaseList() {
+      el.caseList.innerHTML = "";
+      Object.entries(CASE_STUDIES).forEach(([key, study]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "case-btn" + (key === activeCase ? " active" : "");
+        button.innerHTML = `<span class="case-btn-title">${study.title}</span><span class="case-btn-meta">${study.employees.length} personil default</span>`;
+        button.addEventListener("click", () => {
+          activeCase = key;
+          el.searchInput.value = "";
+          el.statusFilter.value = "";
+          render();
+        });
+        el.caseList.appendChild(button);
+      });
+    }
+
+    function renderRoleOptions() {
+      const study = CASE_STUDIES[activeCase];
+      el.roleFilter.innerHTML = `<option value="">Semua ${study.roleLabel}</option>`;
+      el.empRole.innerHTML = "";
+      study.roles.forEach(role => {
+        el.roleFilter.add(new Option(role, role));
+        el.empRole.add(new Option(role, role));
+      });
+      el.thRole.textContent = study.roleLabel;
+      el.thAssignment.textContent = study.assignmentLabel;
+      el.labelRole.textContent = study.roleLabel;
+      el.labelAssignment.textContent = study.assignmentLabel;
+    }
+
+    function getStatusClass(status) {
+      if (status === "Aktif") return "badge-aktif";
+      if (status === "Izin / Cuti") return "badge-izin";
+      return "badge-nonaktif";
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderTable() {
+      const employees = getEmployees();
+      const query = el.searchInput.value.trim().toLowerCase();
+      const role = el.roleFilter.value;
+      const status = el.statusFilter.value;
+
+      const filtered = employees.filter(person => {
+        const matchesText = !query || [person.id, person.name, person.assignment]
+          .some(value => String(value).toLowerCase().includes(query));
+        return matchesText
+          && (!role || person.role === role)
+          && (!status || person.status === status);
+      });
+
+      if (filtered.length === 0) {
+        el.tableBody.innerHTML = `<tr><td colspan="7" class="empty-state">Tidak ada data yang sesuai dengan pencarian atau filter.</td></tr>`;
+        return;
+      }
+
+      el.tableBody.innerHTML = filtered.map(person => `
+        <tr>
+          <td>${escapeHtml(person.id)}</td>
+          <td><strong>${escapeHtml(person.name)}</strong></td>
+          <td>${escapeHtml(person.role)}</td>
+          <td>${escapeHtml(person.assignment)}</td>
+          <td>${Number(person.attendance)}%</td>
+          <td><span class="badge ${getStatusClass(person.status)}">${escapeHtml(person.status)}</span></td>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="btn btn-edit" data-action="edit" data-id="${escapeHtml(person.id)}">Edit</button>
+              <button type="button" class="btn btn-danger" data-action="delete" data-id="${escapeHtml(person.id)}">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderStats() {
+      const employees = getEmployees();
+      const activeCount = employees.filter(person => person.status === "Aktif").length;
+      const leaveCount = employees.filter(person => person.status === "Izin / Cuti").length;
+      const average = employees.length
+        ? Math.round(employees.reduce((sum, person) => sum + Number(person.attendance || 0), 0) / employees.length)
+        : 0;
+
+      el.statVal1.textContent = employees.length;
+      el.statVal2.textContent = activeCount;
+      el.statVal3.textContent = leaveCount;
+      el.statVal4.textContent = average + "%";
+    }
+
+    function render() {
+      const study = CASE_STUDIES[activeCase];
+      el.caseTitle.textContent = study.title;
+      el.caseDesc.textContent = study.desc;
+      renderCaseList();
+      renderRoleOptions();
+      renderStats();
+      renderTable();
+    }
+
+    function openModal(person = null) {
+      editingId = person ? person.id : null;
+      el.modalTitle.textContent = person ? "Edit Data" : "Tambah Data";
+      el.form.reset();
+      el.empStatus.value = "Aktif";
+      el.empAttendance.value = "95";
+
+      if (person) {
+        el.empId.value = person.id;
+        el.empName.value = person.name;
+        el.empStatus.value = person.status;
+        el.empRole.value = person.role;
+        el.empAttendance.value = person.attendance;
+        el.empAssignment.value = person.assignment;
+      }
+
+      el.modal.classList.add("open");
+      el.empId.focus();
+    }
+
+    function closeModal() {
+      el.modal.classList.remove("open");
+      editingId = null;
+      el.form.reset();
+    }
+
+    el.btnAdd.addEventListener("click", () => openModal());
+    el.closeModalBtn.addEventListener("click", closeModal);
+    el.cancelModalBtn.addEventListener("click", closeModal);
+    el.modal.addEventListener("click", event => {
+      if (event.target === el.modal) closeModal();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && el.modal.classList.contains("open")) closeModal();
+    });
+
+    el.form.addEventListener("submit", event => {
+      event.preventEvent ? event.preventEvent() : event.preventDefault();
+      const employees = getEmployees();
+      const person = {
+        id: el.empId.value.trim(),
+        name: el.empName.value.trim(),
+        status: el.empStatus.value,
+        role: el.empRole.value,
+        attendance: Math.max(0, Math.min(100, Number(el.empAttendance.value))),
+        assignment: el.empAssignment.value.trim()
+      };
+
+      if (!person.id || !person.name || !person.assignment) return;
+
+      const duplicate = employees.some(item => item.id.toLowerCase() === person.id.toLowerCase() && item.id !== editingId);
+      if (duplicate) {
+        alert("ID personil sudah digunakan. Silakan gunakan ID lain.");
+        el.empId.focus();
+        return;
+      }
+
+      if (editingId) {
+        const index = employees.findIndex(item => item.id === editingId);
+        if (index !== -1) employees[index] = person;
+      } else {
+        employees.push(person);
+      }
+
+      saveEmployees(employees);
+      closeModal();
+      render();
+    });
+
+    el.tableBody.addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const id = button.dataset.id;
+      const employees = getEmployees();
+
+      if (button.dataset.action === "edit") {
+        const person = employees.find(item => item.id === id);
+        if (person) openModal(person);
+      }
+
+      if (button.dataset.action === "delete") {
+        const person = employees.find(item => item.id === id);
+        if (person && confirm(`Hapus data ${person.name}?`)) {
+          saveEmployees(employees.filter(item => item.id !== id));
+          render();
+        }
+      }
+    });
+
+    el.searchInput.addEventListener("input", renderTable);
+    el.roleFilter.addEventListener("change", renderTable);
+    el.statusFilter.addEventListener("change", renderTable);
+
+    el.btnReset.addEventListener("click", () => {
+      if (!confirm("Kembalikan semua data pada studi kasus ini ke data default?")) return;
+      localStorage.removeItem(STORAGE_PREFIX + activeCase);
+      render();
+    });
+
+    el.btnExport.addEventListener("click", () => {
+      const employees = getEmployees();
+      const study = CASE_STUDIES[activeCase];
+      const headers = ["ID", "Nama Lengkap", study.roleLabel, study.assignmentLabel, "Kehadiran", "Status"];
+      const rows = employees.map(person => [
+        person.id, person.name, person.role, person.assignment,
+        person.attendance + "%", person.status
+      ]);
+      const csv = [headers, ...rows]
+        .map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(','))
+        .join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `simpeg-${activeCase}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    render();
+  </script>
+</body>
+</html>
