@@ -116,7 +116,7 @@
     }
 
     .presensi-container {
-      max-width: 880px;
+      max-width: 960px;
       margin: 0 auto;
     }
 
@@ -421,11 +421,11 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 780px;
+      min-width: 880px;
     }
 
     .presensi-table {
-      min-width: 640px;
+      min-width: 720px;
     }
 
     thead th {
@@ -670,6 +670,7 @@
             <tr>
               <th>ID</th>
               <th>Nama Lengkap</th>
+              <th>Alamat</th>
               <th>Jabatan / Peran</th>
               <th>Penugasan / Bagian</th>
               <th>Kehadiran</th>
@@ -743,7 +744,7 @@
           type="text"
           id="searchInput"
           class="input-control"
-          placeholder="Cari nama, ID, atau penugasan..."
+          placeholder="Cari nama, ID, alamat, atau penugasan..."
         />
         <select id="roleFilter" class="select-control" aria-label="Filter Jabatan atau Peran">
           <option value="">Semua Jabatan / Peran</option>
@@ -762,6 +763,7 @@
             <tr>
               <th>ID</th>
               <th>Nama Lengkap</th>
+              <th>Alamat</th>
               <th id="thRole">Jabatan</th>
               <th id="thAssignment">Penugasan</th>
               <th>Kehadiran</th>
@@ -803,6 +805,11 @@
           <input type="text" id="empName" class="input-control" placeholder="Masukkan nama lengkap" required />
         </div>
 
+        <div class="form-group">
+          <label class="form-label" for="empAddress">Alamat</label>
+          <input type="text" id="empAddress" class="input-control" placeholder="Masukkan alamat lengkap" required />
+        </div>
+
         <div class="form-row">
           <div class="form-group">
             <label class="form-label" id="labelRole" for="empRole">Jabatan</label>
@@ -837,7 +844,7 @@
 
     const EXTRA_NAMES = [
       "Ahmad Fauzi", "Ratna Sari", "Dedi Kurniawan", "Fitri Handayani", "Hendra Wijaya",
-      "Ayu Lestari", "Rian Pratama", "Putri Maharani", "Eko Saputra", " Indah Permata",
+      "Ayu Lestari", "Rian Pratama", "Putri Maharani", "Eko Saputra", "Indah Permata",
       "Bagas Aditya", "Mega Wati", "Taufik Hidayat", "Nabila Zahra", "Dimas Anggara",
       "Siska Amelia", "Wahyu Santoso", "Tari Wulandari", "Arif Rahman", "Dina Mariana",
       "Gilang Ramadhan", "Yuni Kartika", "Ilham Hakim", "Lina Marlina", "Reza Pahlevi",
@@ -848,6 +855,15 @@
       "Salsa Billah", "Raka Pratama", "Gita Gutawa", "Farhan Hakim", "Mawar Eva"
     ];
 
+    const ADDRESS_LIST = [
+      "Jl. ABRI, Kel. Mokdale, Kab. Rote Ndao, NTT",
+      "Jl. Merdeka No. 12, Kupang",
+      "Jl. Timor Raya No. 45, Kupang",
+      "Jl. Sudirman No. 8, Ba'a, Rote Ndao",
+      "Jl. Kartini No. 21, Kupang",
+      "Jl. Diponegoro No. 17, Kupang"
+    ];
+
     const STATUS_CYCLE = ["Aktif", "Aktif", "Aktif", "Izin / Cuti", "Nonaktif"];
 
     function buildEmployees(prefix, baseList, assignments) {
@@ -856,34 +872,36 @@
         const num = baseList.length + i + 1;
         const id = `${prefix}-${String(num).padStart(3, "0")}`;
         const name = EXTRA_NAMES[i % EXTRA_NAMES.length].trim();
+        const address = ADDRESS_LIST[(i + 1) % ADDRESS_LIST.length];
         const role = baseList[i % baseList.length].role;
         const assignment = assignments[i % assignments.length];
         const status = STATUS_CYCLE[i % STATUS_CYCLE.length];
         const attendance = status === "Aktif" ? 92 + (i % 8) : status === "Izin / Cuti" ? 88 + (i % 6) : 82 + (i % 7);
-        result.push({ id, name, role, assignment, attendance, status });
+        result.push({ id, name, address, role, assignment, attendance, status });
       }
       return result;
     }
 
     const RENTAL_BASE = [
-      { id: "RN-001", name: "Andi Pratama", role: "Supervisor", assignment: "Cabang Utama", attendance: 98, status: "Aktif" },
-      { id: "RN-002", name: "Siti Rahma", role: "Kasir", assignment: "Loket Reservasi", attendance: 96, status: "Aktif" },
-      { id: "RN-003", name: "Budi Santoso", role: "Petugas Lapangan", assignment: "Area Pengambilan", attendance: 93, status: "Izin / Cuti" },
-      { id: "RN-004", name: "Dewi Lestari", role: "Teknisi", assignment: "Garasi Utama", attendance: 97, status: "Aktif" }
+      { id: "RN-001", name: "Andi Pratama", address: "Jl. Merdeka No. 12, Kupang", role: "Supervisor", assignment: "Cabang Utama", attendance: 98, status: "Aktif" },
+      { id: "RN-002", name: "Siti Rahma", address: "Jl. Timor Raya No. 45, Kupang", role: "Kasir", assignment: "Loket Reservasi", attendance: 96, status: "Aktif" },
+      { id: "RN-003", name: "Budi Santoso", address: "Jl. Sudirman No. 8, Ba'a, Rote Ndao", role: "Petugas Lapangan", assignment: "Area Pengambilan", attendance: 93, status: "Izin / Cuti" },
+      { id: "RN-004", name: "Dewi Lestari", address: "Jl. Kartini No. 21, Kupang", role: "Teknisi", assignment: "Garasi Utama", attendance: 97, status: "Aktif" },
+      { id: "RN-005", name: "Pangeran IQ Abidin", address: "Jl. ABRI, Kel. Mokdale, Kab. Rote Ndao, NTT", role: "Koordinator Armada", assignment: "Rental Reborn Playstations", attendance: 99, status: "Aktif" }
     ];
 
     const HOTEL_BASE = [
-      { id: "HT-001", name: "Maya Putri", role: "Resepsionis", assignment: "Front Office", attendance: 99, status: "Aktif" },
-      { id: "HT-002", name: "Rizky Hidayat", role: "Bellboy", assignment: "Lobby Utama", attendance: 95, status: "Aktif" },
-      { id: "HT-003", name: "Nur Aini", role: "Housekeeping", assignment: "Lantai 2—5", attendance: 92, status: "Izin / Cuti" },
-      { id: "HT-004", name: "Agus Wijaya", role: "Koki", assignment: "Restaurant", attendance: 97, status: "Aktif" }
+      { id: "HT-001", name: "Maya Putri", address: "Jl. Timor Raya No. 45, Kupang", role: "Resepsionis", assignment: "Front Office", attendance: 99, status: "Aktif" },
+      { id: "HT-002", name: "Rizky Hidayat", address: "Jl. Merdeka No. 12, Kupang", role: "Bellboy", assignment: "Lobby Utama", attendance: 95, status: "Aktif" },
+      { id: "HT-003", name: "Nur Aini", address: "Jl. Kartini No. 21, Kupang", role: "Housekeeping", assignment: "Lantai 2—5", attendance: 92, status: "Izin / Cuti" },
+      { id: "HT-004", name: "Agus Wijaya", address: "Jl. Diponegoro No. 17, Kupang", role: "Koki", assignment: "Restaurant", attendance: 97, status: "Aktif" }
     ];
 
     const RETAIL_BASE = [
-      { id: "RT-001", name: "Fajar Nugroho", role: "Supervisor", assignment: "Lantai Utama", attendance: 98, status: "Aktif" },
-      { id: "RT-002", name: "Linda Oktavia", role: "Kasir", assignment: "Kasir 1", attendance: 96, status: "Aktif" },
-      { id: "RT-003", name: "Yusuf Maulana", role: "Staf Gudang", assignment: "Gudang Pusat", attendance: 91, status: "Nonaktif" },
-      { id: "RT-004", name: "Nadya Sari", role: "Pramuniaga", assignment: "Area Fashion", attendance: 94, status: "Izin / Cuti" }
+      { id: "RT-001", name: "Fajar Nugroho", address: "Jl. Sudirman No. 8, Ba'a, Rote Ndao", role: "Supervisor", assignment: "Lantai Utama", attendance: 98, status: "Aktif" },
+      { id: "RT-002", name: "Linda Oktavia", address: "Jl. Merdeka No. 12, Kupang", role: "Kasir", assignment: "Kasir 1", attendance: 96, status: "Aktif" },
+      { id: "RT-003", name: "Yusuf Maulana", address: "Jl. Timor Raya No. 45, Kupang", role: "Staf Gudang", assignment: "Gudang Pusat", attendance: 91, status: "Nonaktif" },
+      { id: "RT-004", name: "Nadya Sari", address: "Jl. Kartini No. 21, Kupang", role: "Pramuniaga", assignment: "Area Fashion", attendance: 94, status: "Izin / Cuti" }
     ];
 
     const CASE_STUDIES = {
@@ -956,6 +974,7 @@
       form: document.getElementById("pegawaiForm"),
       empId: document.getElementById("empId"),
       empName: document.getElementById("empName"),
+      empAddress: document.getElementById("empAddress"),
       empStatus: document.getElementById("empStatus"),
       empRole: document.getElementById("empRole"),
       empAttendance: document.getElementById("empAttendance"),
@@ -992,7 +1011,7 @@
       const employees = getEmployeesByCase(selectedCase);
 
       if (employees.length === 0) {
-        el.presensiTableBody.innerHTML = `<tr><td colspan="6" class="empty-state">Belum ada data personil pada studi kasus ini.</td></tr>`;
+        el.presensiTableBody.innerHTML = `<tr><td colspan="7" class="empty-state">Belum ada data personil pada studi kasus ini.</td></tr>`;
         return;
       }
 
@@ -1000,6 +1019,7 @@
         <tr>
           <td>${escapeHtml(person.id)}</td>
           <td><strong>${escapeHtml(person.name)}</strong></td>
+          <td>${escapeHtml(person.address || "-")}</td>
           <td>${escapeHtml(person.role)}</td>
           <td>${escapeHtml(person.assignment)}</td>
           <td>${Number(person.attendance)}%</td>
@@ -1085,7 +1105,7 @@
       const status = el.statusFilter.value;
 
       const filtered = employees.filter(person => {
-        const matchesText = !query || [person.id, person.name, person.assignment]
+        const matchesText = !query || [person.id, person.name, person.address || "", person.assignment]
           .some(value => String(value).toLowerCase().includes(query));
         return matchesText
           && (!role || person.role === role)
@@ -1093,7 +1113,7 @@
       });
 
       if (filtered.length === 0) {
-        el.tableBody.innerHTML = `<tr><td colspan="7" class="empty-state">Tidak ada data yang sesuai dengan pencarian atau filter.</td></tr>`;
+        el.tableBody.innerHTML = `<tr><td colspan="8" class="empty-state">Tidak ada data yang sesuai dengan pencarian atau filter.</td></tr>`;
         return;
       }
 
@@ -1101,6 +1121,7 @@
         <tr>
           <td>${escapeHtml(person.id)}</td>
           <td><strong>${escapeHtml(person.name)}</strong></td>
+          <td>${escapeHtml(person.address || "-")}</td>
           <td>${escapeHtml(person.role)}</td>
           <td>${escapeHtml(person.assignment)}</td>
           <td>${Number(person.attendance)}%</td>
@@ -1149,6 +1170,7 @@
       if (person) {
         el.empId.value = person.id;
         el.empName.value = person.name;
+        el.empAddress.value = person.address || "";
         el.empStatus.value = person.status;
         el.empRole.value = person.role;
         el.empAttendance.value = person.attendance;
@@ -1191,7 +1213,7 @@
 
       const employees = getEmployeesByCase(targetCase);
       const existingIndex = employees.findIndex(
-        person => person.name.toLowerCase() === nama.toLowerCase()
+        person => person.name.toLowerCase().includes(nama.toLowerCase()) || nama.toLowerCase().includes(person.name.toLowerCase())
       );
 
       if (existingIndex !== -1) {
@@ -1205,6 +1227,7 @@
         employees.push({
           id: `${prefix}-${nextNum}`,
           name: nama,
+          address: ADDRESS_LIST[0],
           role: CASE_STUDIES[targetCase].roles[0],
           assignment: "Presensi Harian",
           attendance: status === "Aktif" ? 100 : 0,
@@ -1241,13 +1264,14 @@
       const person = {
         id: el.empId.value.trim(),
         name: el.empName.value.trim(),
+        address: el.empAddress.value.trim(),
         status: el.empStatus.value,
         role: el.empRole.value,
         attendance: Math.max(0, Math.min(100, Number(el.empAttendance.value))),
         assignment: el.empAssignment.value.trim()
       };
 
-      if (!person.id || !person.name || !person.assignment) return;
+      if (!person.id || !person.name || !person.address || !person.assignment) return;
 
       const duplicate = employees.some(item => item.id.toLowerCase() === person.id.toLowerCase() && item.id !== editingId);
       if (duplicate) {
@@ -1301,9 +1325,9 @@
     el.btnExport.addEventListener("click", () => {
       const employees = getEmployees();
       const study = CASE_STUDIES[activeCase];
-      const headers = ["ID", "Nama Lengkap", study.roleLabel, study.assignmentLabel, "Kehadiran", "Status"];
+      const headers = ["ID", "Nama Lengkap", "Alamat", study.roleLabel, study.assignmentLabel, "Kehadiran", "Status"];
       const rows = employees.map(person => [
-        person.id, person.name, person.role, person.assignment,
+        person.id, person.name, person.address || "-", person.role, person.assignment,
         person.attendance + "%", person.status
       ]);
       const csv = [headers, ...rows]
