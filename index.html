@@ -835,6 +835,57 @@
 
     const SESSION_KEY = "simpeg-session-role";
 
+    const EXTRA_NAMES = [
+      "Ahmad Fauzi", "Ratna Sari", "Dedi Kurniawan", "Fitri Handayani", "Hendra Wijaya",
+      "Ayu Lestari", "Rian Pratama", "Putri Maharani", "Eko Saputra", " Indah Permata",
+      "Bagas Aditya", "Mega Wati", "Taufik Hidayat", "Nabila Zahra", "Dimas Anggara",
+      "Siska Amelia", "Wahyu Santoso", "Tari Wulandari", "Arif Rahman", "Dina Mariana",
+      "Gilang Ramadhan", "Yuni Kartika", "Ilham Hakim", "Lina Marlina", "Reza Pahlevi",
+      "Citra Kirana", "Bima Sakti", "Rani Kusuma", "Doni Setiawan", "Vina Panduwinata",
+      "Fikri Haikal", "Salma Salsabila", "Zaki Mubarak", "Tiara Andini", "Yoga Pratama",
+      "Aulia Rahma", "Kevin Sanjaya", "Nadia Putri", "Aldi Taher", "Melisa Tan",
+      "Robby Purba", "Klara Simanjuntak", "Bayu Skak", "Raisa Andriana", "Dani Ramdani",
+      "Salsa Billah", "Raka Pratama", "Gita Gutawa", "Farhan Hakim", "Mawar Eva"
+    ];
+
+    const STATUS_CYCLE = ["Aktif", "Aktif", "Aktif", "Izin / Cuti", "Nonaktif"];
+
+    function buildEmployees(prefix, baseList, assignments) {
+      const result = baseList.map(item => ({ ...item }));
+      for (let i = 0; i < 50; i++) {
+        const num = baseList.length + i + 1;
+        const id = `${prefix}-${String(num).padStart(3, "0")}`;
+        const name = EXTRA_NAMES[i % EXTRA_NAMES.length].trim();
+        const role = baseList[i % baseList.length].role;
+        const assignment = assignments[i % assignments.length];
+        const status = STATUS_CYCLE[i % STATUS_CYCLE.length];
+        const attendance = status === "Aktif" ? 92 + (i % 8) : status === "Izin / Cuti" ? 88 + (i % 6) : 82 + (i % 7);
+        result.push({ id, name, role, assignment, attendance, status });
+      }
+      return result;
+    }
+
+    const RENTAL_BASE = [
+      { id: "RN-001", name: "Andi Pratama", role: "Supervisor", assignment: "Cabang Utama", attendance: 98, status: "Aktif" },
+      { id: "RN-002", name: "Siti Rahma", role: "Kasir", assignment: "Loket Reservasi", attendance: 96, status: "Aktif" },
+      { id: "RN-003", name: "Budi Santoso", role: "Petugas Lapangan", assignment: "Area Pengambilan", attendance: 93, status: "Izin / Cuti" },
+      { id: "RN-004", name: "Dewi Lestari", role: "Teknisi", assignment: "Garasi Utama", attendance: 97, status: "Aktif" }
+    ];
+
+    const HOTEL_BASE = [
+      { id: "HT-001", name: "Maya Putri", role: "Resepsionis", assignment: "Front Office", attendance: 99, status: "Aktif" },
+      { id: "HT-002", name: "Rizky Hidayat", role: "Bellboy", assignment: "Lobby Utama", attendance: 95, status: "Aktif" },
+      { id: "HT-003", name: "Nur Aini", role: "Housekeeping", assignment: "Lantai 2—5", attendance: 92, status: "Izin / Cuti" },
+      { id: "HT-004", name: "Agus Wijaya", role: "Koki", assignment: "Restaurant", attendance: 97, status: "Aktif" }
+    ];
+
+    const RETAIL_BASE = [
+      { id: "RT-001", name: "Fajar Nugroho", role: "Supervisor", assignment: "Lantai Utama", attendance: 98, status: "Aktif" },
+      { id: "RT-002", name: "Linda Oktavia", role: "Kasir", assignment: "Kasir 1", attendance: 96, status: "Aktif" },
+      { id: "RT-003", name: "Yusuf Maulana", role: "Staf Gudang", assignment: "Gudang Pusat", attendance: 91, status: "Nonaktif" },
+      { id: "RT-004", name: "Nadya Sari", role: "Pramuniaga", assignment: "Area Fashion", attendance: 94, status: "Izin / Cuti" }
+    ];
+
     const CASE_STUDIES = {
       rental: {
         title: "Rental Kendaraan",
@@ -842,12 +893,7 @@
         roleLabel: "Jabatan",
         assignmentLabel: "Penugasan",
         roles: ["Kasir", "Petugas Lapangan", "Koordinator Armada", "Teknisi", "Supervisor"],
-        employees: [
-          { id: "RN-001", name: "Andi Pratama", role: "Supervisor", assignment: "Cabang Utama", attendance: 98, status: "Aktif" },
-          { id: "RN-002", name: "Siti Rahma", role: "Kasir", assignment: "Loket Reservasi", attendance: 96, status: "Aktif" },
-          { id: "RN-003", name: "Budi Santoso", role: "Petugas Lapangan", assignment: "Area Pengambilan", attendance: 93, status: "Izin / Cuti" },
-          { id: "RN-004", name: "Dewi Lestari", role: "Teknisi", assignment: "Garasi Utama", attendance: 97, status: "Aktif" }
-        ]
+        employees: buildEmployees("RN", RENTAL_BASE, ["Cabang Utama", "Loket Reservasi", "Area Pengambilan", "Garasi Utama", "Shift Malam"])
       },
       hotel: {
         title: "Hotel",
@@ -855,12 +901,7 @@
         roleLabel: "Peran",
         assignmentLabel: "Bagian",
         roles: ["Resepsionis", "Housekeeping", "Bellboy", "Koki", "Manager Lantai"],
-        employees: [
-          { id: "HT-001", name: "Maya Putri", role: "Resepsionis", assignment: "Front Office", attendance: 99, status: "Aktif" },
-          { id: "HT-002", name: "Rizky Hidayat", role: "Bellboy", assignment: "Lobby Utama", attendance: 95, status: "Aktif" },
-          { id: "HT-003", name: "Nur Aini", role: "Housekeeping", assignment: "Lantai 2—5", attendance: 92, status: "Izin / Cuti" },
-          { id: "HT-004", name: "Agus Wijaya", role: "Koki", assignment: "Restaurant", attendance: 97, status: "Aktif" }
-        ]
+        employees: buildEmployees("HT", HOTEL_BASE, ["Front Office", "Lobby Utama", "Lantai 2—5", "Restaurant", "Banquet"])
       },
       retail: {
         title: "Retail / Toko",
@@ -868,12 +909,7 @@
         roleLabel: "Jabatan",
         assignmentLabel: "Penugasan",
         roles: ["Kasir", "Pramuniaga", "Staf Gudang", "Supervisor", "Visual Merchandiser"],
-        employees: [
-          { id: "RT-001", name: "Fajar Nugroho", role: "Supervisor", assignment: "Lantai Utama", attendance: 98, status: "Aktif" },
-          { id: "RT-002", name: "Linda Oktavia", role: "Kasir", assignment: "Kasir 1", attendance: 96, status: "Aktif" },
-          { id: "RT-003", name: "Yusuf Maulana", role: "Staf Gudang", assignment: "Gudang Pusat", attendance: 91, status: "Nonaktif" },
-          { id: "RT-004", name: "Nadya Sari", role: "Pramuniaga", assignment: "Area Fashion", attendance: 94, status: "Izin / Cuti" }
-        ]
+        employees: buildEmployees("RT", RETAIL_BASE, ["Lantai Utama", "Kasir 1", "Gudang Pusat", "Area Fashion", "Display Depan"])
       }
     };
 
