@@ -91,6 +91,18 @@
       font-weight: 600;
     }
 
+    .presensi-notice {
+      display: none;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 4px;
+      background-color: var(--status-ok-bg);
+      border: 1px solid #bbf7d0;
+      color: var(--status-ok-text);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
     /* Presensi User View */
     .presensi-shell {
       display: none;
@@ -104,13 +116,13 @@
     }
 
     .presensi-container {
-      max-width: 840px;
+      max-width: 880px;
       margin: 0 auto;
     }
 
     .presensi-form-grid {
       display: grid;
-      grid-template-columns: 1.4fr 1.2fr 1fr auto;
+      grid-template-columns: 1.2fr 1.4fr 1fr auto;
       gap: 12px;
       background-color: var(--bg-surface);
       border: 1px solid var(--border);
@@ -413,7 +425,7 @@
     }
 
     .presensi-table {
-      min-width: 560px;
+      min-width: 640px;
     }
 
     thead th {
@@ -603,7 +615,7 @@
     <div class="login-card">
       <span class="brand-badge">SIMPEG v1.0</span>
       <h1 class="login-title">Login Hak Akses</h1>
-      <p class="login-desc">Masuk sebagai <strong>Admin</strong> (kelola &amp; cetak/export) atau <strong>User</strong> (presensi saja).</p>
+      <p class="login-desc">Masuk sebagai <strong>Admin</strong> (kelola &amp; export CSV) atau <strong>User</strong> (presensi ke tabel utama).</p>
 
       <form id="loginForm">
         <div class="form-group">
@@ -628,16 +640,22 @@
       <header class="topbar">
         <div>
           <h1 class="page-title">Presensi Personil</h1>
-          <p class="page-desc">Mode User (<strong>pangeran</strong>) — khusus pencatatan kehadiran harian</p>
+          <p class="page-desc">Mode User (<strong>pangeran</strong>) — data langsung tersimpan ke tabel utama Admin &amp; siap di-Export CSV</p>
         </div>
         <div class="toolbar-actions">
           <button type="button" class="btn btn-secondary" id="btnLogoutUser">Keluar</button>
         </div>
       </header>
 
+      <div class="presensi-notice" id="presensiNotice"></div>
+
       <form class="presensi-form-grid" id="presensiForm">
+        <select id="presensiCase" class="select-control" aria-label="Pilih Studi Kasus">
+          <option value="rental">Rental Kendaraan</option>
+          <option value="hotel">Hotel</option>
+          <option value="retail">Retail / Toko</option>
+        </select>
         <input type="text" id="presensiNama" class="input-control" placeholder="Nama lengkap personil" required />
-        <input type="text" id="presensiUnit" class="input-control" placeholder="Unit / studi kasus" required />
         <select id="presensiStatus" class="select-control" aria-label="Status Kehadiran">
           <option value="Aktif">Hadir / Aktif</option>
           <option value="Izin / Cuti">Izin / Cuti</option>
@@ -650,9 +668,11 @@
         <table class="presensi-table">
           <thead>
             <tr>
-              <th>Waktu</th>
+              <th>ID</th>
               <th>Nama Lengkap</th>
-              <th>Unit / Studi Kasus</th>
+              <th>Jabatan / Peran</th>
+              <th>Penugasan / Bagian</th>
+              <th>Kehadiran</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -814,7 +834,6 @@
     };
 
     const SESSION_KEY = "simpeg-session-role";
-    const PRESENSI_KEY = "simpeg-presensi-log";
 
     const CASE_STUDIES = {
       rental: {
@@ -869,9 +888,10 @@
       loginPassword: document.getElementById("loginPassword"),
       loginError: document.getElementById("loginError"),
       presensiView: document.getElementById("presensiView"),
+      presensiNotice: document.getElementById("presensiNotice"),
       presensiForm: document.getElementById("presensiForm"),
+      presensiCase: document.getElementById("presensiCase"),
       presensiNama: document.getElementById("presensiNama"),
-      presensiUnit: document.getElementById("presensiUnit"),
       presensiStatus: document.getElementById("presensiStatus"),
       presensiTableBody: document.getElementById("presensiTableBody"),
       btnLogoutUser: document.getElementById("btnLogoutUser"),
@@ -908,34 +928,46 @@
       labelAssignment: document.getElementById("labelAssignment")
     };
 
-    function getPresensiLogs() {
-      const saved = localStorage.getItem(PRESENSI_KEY);
-      if (!saved) return [];
+    function getEmployeesByCase(caseKey) {
+      const saved = localStorage.getItem(STORAGE_PREFIX + caseKey);
+      if (!saved) return CASE_STUDIES[caseKey].employees.map(item => ({ ...item }));
       try {
         const parsed = JSON.parse(saved);
-        return Array.isArray(parsed) ? parsed : [];
+        return Array.isArray(parsed) ? parsed : CASE_STUDIES[caseKey].employees.map(item => ({ ...item }));
       } catch (error) {
-        return [];
+        return CASE_STUDIES[caseKey].employees.map(item => ({ ...item }));
       }
     }
 
-    function savePresensiLogs(logs) {
-      localStorage.setItem(PRESENSI_KEY, JSON.stringify(logs));
+    function saveEmployeesByCase(caseKey, employees) {
+      localStorage.setItem(STORAGE_PREFIX + caseKey, JSON.stringify(employees));
+    }
+
+    function getEmployees() {
+      return getEmployeesByCase(activeCase);
+    }
+
+    function saveEmployees(employees) {
+      saveEmployeesByCase(activeCase, employees);
     }
 
     function renderPresensiTable() {
-      const logs = getPresensiLogs();
-      if (logs.length === 0) {
-        el.presensiTableBody.innerHTML = `<tr><td colspan="4" class="empty-state">Belum ada catatan presensi hari ini.</td></tr>`;
+      const selectedCase = el.presensiCase.value || "rental";
+      const employees = getEmployeesByCase(selectedCase);
+
+      if (employees.length === 0) {
+        el.presensiTableBody.innerHTML = `<tr><td colspan="6" class="empty-state">Belum ada data personil pada studi kasus ini.</td></tr>`;
         return;
       }
 
-      el.presensiTableBody.innerHTML = logs.map(item => `
+      el.presensiTableBody.innerHTML = employees.map(person => `
         <tr>
-          <td>${escapeHtml(item.waktu)}</td>
-          <td><strong>${escapeHtml(item.nama)}</strong></td>
-          <td>${escapeHtml(item.unit)}</td>
-          <td><span class="badge ${getStatusClass(item.status)}">${escapeHtml(item.status)}</span></td>
+          <td>${escapeHtml(person.id)}</td>
+          <td><strong>${escapeHtml(person.name)}</strong></td>
+          <td>${escapeHtml(person.role)}</td>
+          <td>${escapeHtml(person.assignment)}</td>
+          <td>${Number(person.attendance)}%</td>
+          <td><span class="badge ${getStatusClass(person.status)}">${escapeHtml(person.status)}</span></td>
         </tr>
       `).join("");
     }
@@ -952,6 +984,7 @@
       } else if (role === "user") {
         el.loginScreen.classList.add("hidden");
         el.presensiView.classList.add("active");
+        el.presensiNotice.style.display = "none";
         renderPresensiTable();
       }
     }
@@ -961,21 +994,6 @@
       el.loginForm.reset();
       el.loginError.style.display = "none";
       applyRoleView(null);
-    }
-
-    function getEmployees() {
-      const saved = localStorage.getItem(STORAGE_PREFIX + activeCase);
-      if (!saved) return CASE_STUDIES[activeCase].employees.map(item => ({ ...item }));
-      try {
-        const parsed = JSON.parse(saved);
-        return Array.isArray(parsed) ? parsed : CASE_STUDIES[activeCase].employees.map(item => ({ ...item }));
-      } catch (error) {
-        return CASE_STUDIES[activeCase].employees.map(item => ({ ...item }));
-      }
-    }
-
-    function saveEmployees(employees) {
-      localStorage.setItem(STORAGE_PREFIX + activeCase, JSON.stringify(employees));
     }
 
     function renderCaseList() {
@@ -1126,22 +1144,44 @@
       }
     });
 
+    el.presensiCase.addEventListener("change", renderPresensiTable);
+
     el.presensiForm.addEventListener("submit", event => {
       event.preventDefault();
+      const targetCase = el.presensiCase.value;
       const nama = el.presensiNama.value.trim();
-      const unit = el.presensiUnit.value.trim();
       const status = el.presensiStatus.value;
-      if (!nama || !unit) return;
+      if (!nama || !CASE_STUDIES[targetCase]) return;
 
-      const logs = getPresensiLogs();
-      logs.unshift({
-        waktu: new Date().toLocaleString("id-ID"),
-        nama,
-        unit,
-        status
-      });
-      savePresensiLogs(logs);
+      const employees = getEmployeesByCase(targetCase);
+      const existingIndex = employees.findIndex(
+        person => person.name.toLowerCase() === nama.toLowerCase()
+      );
+
+      if (existingIndex !== -1) {
+        employees[existingIndex].status = status;
+        if (status === "Aktif") {
+          employees[existingIndex].attendance = Math.min(100, Number(employees[existingIndex].attendance || 95) + 1);
+        }
+      } else {
+        const prefix = targetCase === "rental" ? "RN" : targetCase === "hotel" ? "HT" : "RT";
+        const nextNum = String(employees.length + 1).padStart(3, "0");
+        employees.push({
+          id: `${prefix}-${nextNum}`,
+          name: nama,
+          role: CASE_STUDIES[targetCase].roles[0],
+          assignment: "Presensi Harian",
+          attendance: status === "Aktif" ? 100 : 0,
+          status
+        });
+      }
+
+      saveEmployeesByCase(targetCase, employees);
+      activeCase = targetCase;
       el.presensiForm.reset();
+      el.presensiCase.value = targetCase;
+      el.presensiNotice.textContent = `Presensi "${nama}" (${status}) tersimpan ke tabel ${CASE_STUDIES[targetCase].title} dan siap di-Export CSV oleh Admin.`;
+      el.presensiNotice.style.display = "block";
       renderPresensiTable();
     });
 
