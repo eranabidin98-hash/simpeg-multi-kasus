@@ -38,10 +38,95 @@
       min-height: 100vh;
     }
 
-    .app-shell {
+    /* Login Screen */
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .login-screen.hidden {
+      display: none;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-top: 5px solid var(--accent);
+      border-radius: 4px;
+      padding: 26px 24px;
+      box-shadow: 0 12px 28px rgba(17, 17, 17, 0.08);
+    }
+
+    .login-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 6px;
+    }
+
+    .login-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      margin-bottom: 18px;
+    }
+
+    .login-error {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Presensi User View */
+    .presensi-shell {
+      display: none;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      padding: 28px 20px;
+    }
+
+    .presensi-shell.active {
+      display: block;
+    }
+
+    .presensi-container {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    .presensi-form-grid {
       display: grid;
+      grid-template-columns: 1.4fr 1.2fr 1fr auto;
+      gap: 12px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .app-shell {
+      display: none;
       grid-template-columns: 280px 1fr;
       min-height: 100vh;
+    }
+
+    .app-shell.active {
+      display: grid;
     }
 
     /* Sidebar */
@@ -327,6 +412,10 @@
       min-width: 780px;
     }
 
+    .presensi-table {
+      min-width: 560px;
+    }
+
     thead th {
       background-color: var(--text-main);
       color: #ffffff;
@@ -471,7 +560,7 @@
     }
 
     @media (max-width: 960px) {
-      .app-shell {
+      .app-shell.active {
         grid-template-columns: 1fr;
       }
 
@@ -485,6 +574,10 @@
       }
 
       .filter-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .presensi-form-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -505,7 +598,72 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <!-- Layar Login Awal -->
+  <section class="login-screen" id="loginScreen" aria-label="Login Sistem">
+    <div class="login-card">
+      <span class="brand-badge">SIMPEG v1.0</span>
+      <h1 class="login-title">Login Hak Akses</h1>
+      <p class="login-desc">Masuk sebagai <strong>Admin</strong> (kelola &amp; cetak/export) atau <strong>User</strong> (presensi saja).</p>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" class="input-control" placeholder="admin atau pangeran" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="input-control" placeholder="Masukkan password" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Masuk</button>
+        <div class="login-error" id="loginError">Username atau password salah.</div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Tampilan Khusus User: Presensi Saja -->
+  <section class="presensi-shell" id="presensiView" aria-label="Presensi Personil">
+    <div class="presensi-container">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title">Presensi Personil</h1>
+          <p class="page-desc">Mode User (<strong>pangeran</strong>) — khusus pencatatan kehadiran harian</p>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn-secondary" id="btnLogoutUser">Keluar</button>
+        </div>
+      </header>
+
+      <form class="presensi-form-grid" id="presensiForm">
+        <input type="text" id="presensiNama" class="input-control" placeholder="Nama lengkap personil" required />
+        <input type="text" id="presensiUnit" class="input-control" placeholder="Unit / studi kasus" required />
+        <select id="presensiStatus" class="select-control" aria-label="Status Kehadiran">
+          <option value="Aktif">Hadir / Aktif</option>
+          <option value="Izin / Cuti">Izin / Cuti</option>
+          <option value="Nonaktif">Tidak Hadir</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Catat Presensi</button>
+      </form>
+
+      <div class="table-wrap">
+        <table class="presensi-table">
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Nama Lengkap</th>
+              <th>Unit / Studi Kasus</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="presensiTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tampilan Utama Admin -->
+  <div class="app-shell" id="adminAppShell">
     <aside class="sidebar">
       <div>
         <div class="brand-box">
@@ -533,6 +691,7 @@
           <button type="button" class="btn btn-primary" id="btnAdd">+ Tambah Data</button>
           <button type="button" class="btn btn-secondary" id="btnExport">Export CSV</button>
           <button type="button" class="btn btn-secondary" id="btnReset">Reset Default</button>
+          <button type="button" class="btn btn-secondary" id="btnLogoutAdmin">Keluar</button>
         </div>
       </header>
 
@@ -649,6 +808,14 @@
   </div>
 
   <script>
+    const ACCOUNTS = {
+      admin: { password: "admin123", role: "admin" },
+      pangeran: { password: "pangeran", role: "user" }
+    };
+
+    const SESSION_KEY = "simpeg-session-role";
+    const PRESENSI_KEY = "simpeg-presensi-log";
+
     const CASE_STUDIES = {
       rental: {
         title: "Rental Kendaraan",
@@ -696,6 +863,20 @@
     let editingId = null;
 
     const el = {
+      loginScreen: document.getElementById("loginScreen"),
+      loginForm: document.getElementById("loginForm"),
+      loginUsername: document.getElementById("loginUsername"),
+      loginPassword: document.getElementById("loginPassword"),
+      loginError: document.getElementById("loginError"),
+      presensiView: document.getElementById("presensiView"),
+      presensiForm: document.getElementById("presensiForm"),
+      presensiNama: document.getElementById("presensiNama"),
+      presensiUnit: document.getElementById("presensiUnit"),
+      presensiStatus: document.getElementById("presensiStatus"),
+      presensiTableBody: document.getElementById("presensiTableBody"),
+      btnLogoutUser: document.getElementById("btnLogoutUser"),
+      btnLogoutAdmin: document.getElementById("btnLogoutAdmin"),
+      adminAppShell: document.getElementById("adminAppShell"),
       caseList: document.getElementById("caseList"),
       caseTitle: document.getElementById("caseTitle"),
       caseDesc: document.getElementById("caseDesc"),
@@ -726,6 +907,61 @@
       labelRole: document.getElementById("labelRole"),
       labelAssignment: document.getElementById("labelAssignment")
     };
+
+    function getPresensiLogs() {
+      const saved = localStorage.getItem(PRESENSI_KEY);
+      if (!saved) return [];
+      try {
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function savePresensiLogs(logs) {
+      localStorage.setItem(PRESENSI_KEY, JSON.stringify(logs));
+    }
+
+    function renderPresensiTable() {
+      const logs = getPresensiLogs();
+      if (logs.length === 0) {
+        el.presensiTableBody.innerHTML = `<tr><td colspan="4" class="empty-state">Belum ada catatan presensi hari ini.</td></tr>`;
+        return;
+      }
+
+      el.presensiTableBody.innerHTML = logs.map(item => `
+        <tr>
+          <td>${escapeHtml(item.waktu)}</td>
+          <td><strong>${escapeHtml(item.nama)}</strong></td>
+          <td>${escapeHtml(item.unit)}</td>
+          <td><span class="badge ${getStatusClass(item.status)}">${escapeHtml(item.status)}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function applyRoleView(role) {
+      el.adminAppShell.classList.remove("active");
+      el.presensiView.classList.remove("active");
+      el.loginScreen.classList.remove("hidden");
+
+      if (role === "admin") {
+        el.loginScreen.classList.add("hidden");
+        el.adminAppShell.classList.add("active");
+        render();
+      } else if (role === "user") {
+        el.loginScreen.classList.add("hidden");
+        el.presensiView.classList.add("active");
+        renderPresensiTable();
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      el.loginForm.reset();
+      el.loginError.style.display = "none";
+      applyRoleView(null);
+    }
 
     function getEmployees() {
       const saved = localStorage.getItem(STORAGE_PREFIX + activeCase);
@@ -875,6 +1111,43 @@
       el.form.reset();
     }
 
+    el.loginForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const user = el.loginUsername.value.trim().toLowerCase();
+      const pass = el.loginPassword.value;
+      const account = ACCOUNTS[user];
+
+      if (account && account.password === pass) {
+        el.loginError.style.display = "none";
+        sessionStorage.setItem(SESSION_KEY, account.role);
+        applyRoleView(account.role);
+      } else {
+        el.loginError.style.display = "block";
+      }
+    });
+
+    el.presensiForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const nama = el.presensiNama.value.trim();
+      const unit = el.presensiUnit.value.trim();
+      const status = el.presensiStatus.value;
+      if (!nama || !unit) return;
+
+      const logs = getPresensiLogs();
+      logs.unshift({
+        waktu: new Date().toLocaleString("id-ID"),
+        nama,
+        unit,
+        status
+      });
+      savePresensiLogs(logs);
+      el.presensiForm.reset();
+      renderPresensiTable();
+    });
+
+    el.btnLogoutUser.addEventListener("click", logout);
+    el.btnLogoutAdmin.addEventListener("click", logout);
+
     el.btnAdd.addEventListener("click", () => openModal());
     el.closeModalBtn.addEventListener("click", closeModal);
     el.cancelModalBtn.addEventListener("click", closeModal);
@@ -887,7 +1160,7 @@
     });
 
     el.form.addEventListener("submit", event => {
-      event.preventEvent ? event.preventEvent() : event.preventDefault();
+      event.preventDefault();
       const employees = getEmployees();
       const person = {
         id: el.empId.value.trim(),
@@ -971,7 +1244,7 @@
       URL.revokeObjectURL(url);
     });
 
-    render();
+    applyRoleView(sessionStorage.getItem(SESSION_KEY));
   </script>
 </body>
 </html>
