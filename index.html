@@ -116,7 +116,7 @@
     }
 
     .presensi-container {
-      max-width: 960px;
+      max-width: 1020px;
       margin: 0 auto;
     }
 
@@ -312,6 +312,19 @@
       background-color: var(--bg-muted);
     }
 
+    .btn-view {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-view:hover {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
     .btn-danger {
       background-color: #ffffff;
       color: var(--accent);
@@ -421,11 +434,11 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 880px;
+      min-width: 960px;
     }
 
     .presensi-table {
-      min-width: 720px;
+      min-width: 820px;
     }
 
     thead th {
@@ -480,6 +493,7 @@
     .row-actions {
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .empty-state {
@@ -511,10 +525,14 @@
       border-top: 5px solid var(--accent);
       border-radius: 4px;
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       padding: 22px 24px;
       max-height: 92vh;
       overflow-y: auto;
+    }
+
+    .modal-box-wide {
+      max-width: 860px;
     }
 
     .modal-header {
@@ -562,9 +580,35 @@
       gap: 12px;
     }
 
+    .biodata-table {
+      width: 100%;
+      min-width: 640px;
+      border-collapse: collapse;
+    }
+
+    .biodata-table th {
+      width: 240px;
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 14px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .biodata-table td {
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      font-size: 14px;
+      background-color: #ffffff;
+    }
+
     .modal-footer {
       display: flex;
       justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 10px;
       margin-top: 18px;
       padding-top: 14px;
@@ -669,6 +713,7 @@
           <thead>
             <tr>
               <th>ID</th>
+              <th>NIM</th>
               <th>Nama Lengkap</th>
               <th>Alamat</th>
               <th>Jabatan / Peran</th>
@@ -744,7 +789,7 @@
           type="text"
           id="searchInput"
           class="input-control"
-          placeholder="Cari nama, ID, alamat, atau penugasan..."
+          placeholder="Cari nama, NIM, ID, alamat, atau penugasan..."
         />
         <select id="roleFilter" class="select-control" aria-label="Filter Jabatan atau Peran">
           <option value="">Semua Jabatan / Peran</option>
@@ -762,6 +807,7 @@
           <thead>
             <tr>
               <th>ID</th>
+              <th>NIM</th>
               <th>Nama Lengkap</th>
               <th>Alamat</th>
               <th id="thRole">Jabatan</th>
@@ -775,6 +821,26 @@
         </table>
       </section>
     </main>
+  </div>
+
+  <!-- Modal Tabel Biodata Utuh (View) -->
+  <div class="modal-backdrop" id="viewModal" role="dialog" aria-modal="true" aria-labelledby="viewModalTitle">
+    <div class="modal-box modal-box-wide">
+      <div class="modal-header">
+        <h2 class="modal-title" id="viewModalTitle">Biodata Utuh Personil</h2>
+        <button type="button" class="close-btn" id="closeViewModalBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="table-wrap">
+        <table class="biodata-table">
+          <tbody id="biodataTableBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-edit" id="viewEditBtn">Edit</button>
+        <button type="button" class="btn btn-danger" id="viewDeleteBtn">Hapus</button>
+        <button type="button" class="btn btn-secondary" id="closeViewFooterBtn">Tutup</button>
+      </div>
+    </div>
   </div>
 
   <!-- Modal Tambah / Edit -->
@@ -791,6 +857,17 @@
             <input type="text" id="empId" class="input-control" required />
           </div>
           <div class="form-group">
+            <label class="form-label" for="empNim">NIM</label>
+            <input type="text" id="empNim" class="input-control" placeholder="Contoh: 248111045" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="empName">Nama Lengkap</label>
+            <input type="text" id="empName" class="input-control" placeholder="Masukkan nama lengkap" required />
+          </div>
+          <div class="form-group">
             <label class="form-label" for="empStatus">Status</label>
             <select id="empStatus" class="select-control" required>
               <option value="Aktif">Aktif</option>
@@ -798,11 +875,6 @@
               <option value="Nonaktif">Nonaktif</option>
             </select>
           </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="empName">Nama Lengkap</label>
-          <input type="text" id="empName" class="input-control" placeholder="Masukkan nama lengkap" required />
         </div>
 
         <div class="form-group">
@@ -871,37 +943,38 @@
       for (let i = 0; i < 50; i++) {
         const num = baseList.length + i + 1;
         const id = `${prefix}-${String(num).padStart(3, "0")}`;
+        const nim = `248111${String(100 + num).padStart(3, "0")}`;
         const name = EXTRA_NAMES[i % EXTRA_NAMES.length].trim();
         const address = ADDRESS_LIST[(i + 1) % ADDRESS_LIST.length];
         const role = baseList[i % baseList.length].role;
         const assignment = assignments[i % assignments.length];
         const status = STATUS_CYCLE[i % STATUS_CYCLE.length];
         const attendance = status === "Aktif" ? 92 + (i % 8) : status === "Izin / Cuti" ? 88 + (i % 6) : 82 + (i % 7);
-        result.push({ id, name, address, role, assignment, attendance, status });
+        result.push({ id, nim, name, address, role, assignment, attendance, status });
       }
       return result;
     }
 
     const RENTAL_BASE = [
-      { id: "RN-001", name: "Andi Pratama", address: "Jl. Merdeka No. 12, Kupang", role: "Supervisor", assignment: "Cabang Utama", attendance: 98, status: "Aktif" },
-      { id: "RN-002", name: "Siti Rahma", address: "Jl. Timor Raya No. 45, Kupang", role: "Kasir", assignment: "Loket Reservasi", attendance: 96, status: "Aktif" },
-      { id: "RN-003", name: "Budi Santoso", address: "Jl. Sudirman No. 8, Ba'a, Rote Ndao", role: "Petugas Lapangan", assignment: "Area Pengambilan", attendance: 93, status: "Izin / Cuti" },
-      { id: "RN-004", name: "Dewi Lestari", address: "Jl. Kartini No. 21, Kupang", role: "Teknisi", assignment: "Garasi Utama", attendance: 97, status: "Aktif" },
-      { id: "RN-005", name: "Pangeran IQ Abidin", address: "Jl. ABRI, Kel. Mokdale, Kab. Rote Ndao, NTT", role: "Koordinator Armada", assignment: "Rental Reborn Playstations", attendance: 99, status: "Aktif" }
+      { id: "RN-001", nim: "248111001", name: "Andi Pratama", address: "Jl. Merdeka No. 12, Kupang", role: "Supervisor", assignment: "Cabang Utama", attendance: 98, status: "Aktif" },
+      { id: "RN-002", nim: "248111002", name: "Siti Rahma", address: "Jl. Timor Raya No. 45, Kupang", role: "Kasir", assignment: "Loket Reservasi", attendance: 96, status: "Aktif" },
+      { id: "RN-003", nim: "248111003", name: "Budi Santoso", address: "Jl. Sudirman No. 8, Ba'a, Rote Ndao", role: "Petugas Lapangan", assignment: "Area Pengambilan", attendance: 93, status: "Izin / Cuti" },
+      { id: "RN-004", nim: "248111004", name: "Dewi Lestari", address: "Jl. Kartini No. 21, Kupang", role: "Teknisi", assignment: "Garasi Utama", attendance: 97, status: "Aktif" },
+      { id: "RN-005", nim: "248111045", name: "Pangeran IQ Abidin", address: "Jl. ABRI, Kel. Mokdale, Kab. Rote Ndao, NTT", role: "Koordinator Armada", assignment: "Rental Reborn Playstations", attendance: 99, status: "Aktif" }
     ];
 
     const HOTEL_BASE = [
-      { id: "HT-001", name: "Maya Putri", address: "Jl. Timor Raya No. 45, Kupang", role: "Resepsionis", assignment: "Front Office", attendance: 99, status: "Aktif" },
-      { id: "HT-002", name: "Rizky Hidayat", address: "Jl. Merdeka No. 12, Kupang", role: "Bellboy", assignment: "Lobby Utama", attendance: 95, status: "Aktif" },
-      { id: "HT-003", name: "Nur Aini", address: "Jl. Kartini No. 21, Kupang", role: "Housekeeping", assignment: "Lantai 2—5", attendance: 92, status: "Izin / Cuti" },
-      { id: "HT-004", name: "Agus Wijaya", address: "Jl. Diponegoro No. 17, Kupang", role: "Koki", assignment: "Restaurant", attendance: 97, status: "Aktif" }
+      { id: "HT-001", nim: "248111011", name: "Maya Putri", address: "Jl. Timor Raya No. 45, Kupang", role: "Resepsionis", assignment: "Front Office", attendance: 99, status: "Aktif" },
+      { id: "HT-002", nim: "248111012", name: "Rizky Hidayat", address: "Jl. Merdeka No. 12, Kupang", role: "Bellboy", assignment: "Lobby Utama", attendance: 95, status: "Aktif" },
+      { id: "HT-003", nim: "248111013", name: "Nur Aini", address: "Jl. Kartini No. 21, Kupang", role: "Housekeeping", assignment: "Lantai 2—5", attendance: 92, status: "Izin / Cuti" },
+      { id: "HT-004", nim: "248111014", name: "Agus Wijaya", address: "Jl. Diponegoro No. 17, Kupang", role: "Koki", assignment: "Restaurant", attendance: 97, status: "Aktif" }
     ];
 
     const RETAIL_BASE = [
-      { id: "RT-001", name: "Fajar Nugroho", address: "Jl. Sudirman No. 8, Ba'a, Rote Ndao", role: "Supervisor", assignment: "Lantai Utama", attendance: 98, status: "Aktif" },
-      { id: "RT-002", name: "Linda Oktavia", address: "Jl. Merdeka No. 12, Kupang", role: "Kasir", assignment: "Kasir 1", attendance: 96, status: "Aktif" },
-      { id: "RT-003", name: "Yusuf Maulana", address: "Jl. Timor Raya No. 45, Kupang", role: "Staf Gudang", assignment: "Gudang Pusat", attendance: 91, status: "Nonaktif" },
-      { id: "RT-004", name: "Nadya Sari", address: "Jl. Kartini No. 21, Kupang", role: "Pramuniaga", assignment: "Area Fashion", attendance: 94, status: "Izin / Cuti" }
+      { id: "RT-001", nim: "248111021", name: "Fajar Nugroho", address: "Jl. Sudirman No. 8, Ba'a, Rote Ndao", role: "Supervisor", assignment: "Lantai Utama", attendance: 98, status: "Aktif" },
+      { id: "RT-002", nim: "248111022", name: "Linda Oktavia", address: "Jl. Merdeka No. 12, Kupang", role: "Kasir", assignment: "Kasir 1", attendance: 96, status: "Aktif" },
+      { id: "RT-003", nim: "248111023", name: "Yusuf Maulana", address: "Jl. Timor Raya No. 45, Kupang", role: "Staf Gudang", assignment: "Gudang Pusat", attendance: 91, status: "Nonaktif" },
+      { id: "RT-004", nim: "248111024", name: "Nadya Sari", address: "Jl. Kartini No. 21, Kupang", role: "Pramuniaga", assignment: "Area Fashion", attendance: 94, status: "Izin / Cuti" }
     ];
 
     const CASE_STUDIES = {
@@ -934,6 +1007,7 @@
     const STORAGE_PREFIX = "simpeg-";
     let activeCase = "rental";
     let editingId = null;
+    let viewingId = null;
 
     const el = {
       loginScreen: document.getElementById("loginScreen"),
@@ -967,12 +1041,20 @@
       btnAdd: document.getElementById("btnAdd"),
       btnExport: document.getElementById("btnExport"),
       btnReset: document.getElementById("btnReset"),
+      viewModal: document.getElementById("viewModal"),
+      viewModalTitle: document.getElementById("viewModalTitle"),
+      closeViewModalBtn: document.getElementById("closeViewModalBtn"),
+      closeViewFooterBtn: document.getElementById("closeViewFooterBtn"),
+      viewEditBtn: document.getElementById("viewEditBtn"),
+      viewDeleteBtn: document.getElementById("viewDeleteBtn"),
+      biodataTableBody: document.getElementById("biodataTableBody"),
       modal: document.getElementById("formModal"),
       modalTitle: document.getElementById("modalTitle"),
       closeModalBtn: document.getElementById("closeModalBtn"),
       cancelModalBtn: document.getElementById("cancelModalBtn"),
       form: document.getElementById("pegawaiForm"),
       empId: document.getElementById("empId"),
+      empNim: document.getElementById("empNim"),
       empName: document.getElementById("empName"),
       empAddress: document.getElementById("empAddress"),
       empStatus: document.getElementById("empStatus"),
@@ -1011,13 +1093,14 @@
       const employees = getEmployeesByCase(selectedCase);
 
       if (employees.length === 0) {
-        el.presensiTableBody.innerHTML = `<tr><td colspan="7" class="empty-state">Belum ada data personil pada studi kasus ini.</td></tr>`;
+        el.presensiTableBody.innerHTML = `<tr><td colspan="8" class="empty-state">Belum ada data personil pada studi kasus ini.</td></tr>`;
         return;
       }
 
       el.presensiTableBody.innerHTML = employees.map(person => `
         <tr>
           <td>${escapeHtml(person.id)}</td>
+          <td>${escapeHtml(person.nim || "-")}</td>
           <td><strong>${escapeHtml(person.name)}</strong></td>
           <td>${escapeHtml(person.address || "-")}</td>
           <td>${escapeHtml(person.role)}</td>
@@ -1105,7 +1188,7 @@
       const status = el.statusFilter.value;
 
       const filtered = employees.filter(person => {
-        const matchesText = !query || [person.id, person.name, person.address || "", person.assignment]
+        const matchesText = !query || [person.id, person.nim || "", person.name, person.address || "", person.assignment]
           .some(value => String(value).toLowerCase().includes(query));
         return matchesText
           && (!role || person.role === role)
@@ -1113,13 +1196,14 @@
       });
 
       if (filtered.length === 0) {
-        el.tableBody.innerHTML = `<tr><td colspan="8" class="empty-state">Tidak ada data yang sesuai dengan pencarian atau filter.</td></tr>`;
+        el.tableBody.innerHTML = `<tr><td colspan="9" class="empty-state">Tidak ada data yang sesuai dengan pencarian atau filter.</td></tr>`;
         return;
       }
 
       el.tableBody.innerHTML = filtered.map(person => `
         <tr>
           <td>${escapeHtml(person.id)}</td>
+          <td>${escapeHtml(person.nim || "-")}</td>
           <td><strong>${escapeHtml(person.name)}</strong></td>
           <td>${escapeHtml(person.address || "-")}</td>
           <td>${escapeHtml(person.role)}</td>
@@ -1128,6 +1212,7 @@
           <td><span class="badge ${getStatusClass(person.status)}">${escapeHtml(person.status)}</span></td>
           <td>
             <div class="row-actions">
+              <button type="button" class="btn btn-view" data-action="view" data-id="${escapeHtml(person.id)}">View</button>
               <button type="button" class="btn btn-edit" data-action="edit" data-id="${escapeHtml(person.id)}">Edit</button>
               <button type="button" class="btn btn-danger" data-action="delete" data-id="${escapeHtml(person.id)}">Hapus</button>
             </div>
@@ -1160,6 +1245,29 @@
       renderTable();
     }
 
+    function openViewModal(person) {
+      const study = CASE_STUDIES[activeCase];
+      viewingId = person.id;
+      el.viewModalTitle.textContent = `Biodata Utuh — ${person.name}`;
+      el.biodataTableBody.innerHTML = `
+        <tr><th>ID Personil</th><td>${escapeHtml(person.id)}</td></tr>
+        <tr><th>NIM</th><td><strong>${escapeHtml(person.nim || "-")}</strong></td></tr>
+        <tr><th>Nama Lengkap</th><td><strong>${escapeHtml(person.name)}</strong></td></tr>
+        <tr><th>Alamat Lengkap</th><td>${escapeHtml(person.address || "-")}</td></tr>
+        <tr><th>Studi Kasus</th><td>${escapeHtml(study.title)}</td></tr>
+        <tr><th>${escapeHtml(study.roleLabel)}</th><td>${escapeHtml(person.role)}</td></tr>
+        <tr><th>${escapeHtml(study.assignmentLabel)}</th><td>${escapeHtml(person.assignment)}</td></tr>
+        <tr><th>Kehadiran</th><td>${Number(person.attendance)}%</td></tr>
+        <tr><th>Status</th><td><span class="badge ${getStatusClass(person.status)}">${escapeHtml(person.status)}</span></td></tr>
+      `;
+      el.viewModal.classList.add("open");
+    }
+
+    function closeViewModal() {
+      el.viewModal.classList.remove("open");
+      viewingId = null;
+    }
+
     function openModal(person = null) {
       editingId = person ? person.id : null;
       el.modalTitle.textContent = person ? "Edit Data" : "Tambah Data";
@@ -1169,6 +1277,7 @@
 
       if (person) {
         el.empId.value = person.id;
+        el.empNim.value = person.nim || "";
         el.empName.value = person.name;
         el.empAddress.value = person.address || "";
         el.empStatus.value = person.status;
@@ -1226,6 +1335,7 @@
         const nextNum = String(employees.length + 1).padStart(3, "0");
         employees.push({
           id: `${prefix}-${nextNum}`,
+          nim: "248111045",
           name: nama,
           address: ADDRESS_LIST[0],
           role: CASE_STUDIES[targetCase].roles[0],
@@ -1247,6 +1357,30 @@
     el.btnLogoutUser.addEventListener("click", logout);
     el.btnLogoutAdmin.addEventListener("click", logout);
 
+    el.closeViewModalBtn.addEventListener("click", closeViewModal);
+    el.closeViewFooterBtn.addEventListener("click", closeViewModal);
+    el.viewModal.addEventListener("click", event => {
+      if (event.target === el.viewModal) closeViewModal();
+    });
+
+    el.viewEditBtn.addEventListener("click", () => {
+      if (!viewingId) return;
+      const person = getEmployees().find(item => item.id === viewingId);
+      closeViewModal();
+      if (person) openModal(person);
+    });
+
+    el.viewDeleteBtn.addEventListener("click", () => {
+      if (!viewingId) return;
+      const employees = getEmployees();
+      const person = employees.find(item => item.id === viewingId);
+      if (person && confirm(`Hapus data ${person.name}?`)) {
+        saveEmployees(employees.filter(item => item.id !== viewingId));
+        closeViewModal();
+        render();
+      }
+    });
+
     el.btnAdd.addEventListener("click", () => openModal());
     el.closeModalBtn.addEventListener("click", closeModal);
     el.cancelModalBtn.addEventListener("click", closeModal);
@@ -1255,7 +1389,10 @@
     });
 
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && el.modal.classList.contains("open")) closeModal();
+      if (event.key === "Escape") {
+        if (el.viewModal.classList.contains("open")) closeViewModal();
+        if (el.modal.classList.contains("open")) closeModal();
+      }
     });
 
     el.form.addEventListener("submit", event => {
@@ -1263,6 +1400,7 @@
       const employees = getEmployees();
       const person = {
         id: el.empId.value.trim(),
+        nim: el.empNim.value.trim(),
         name: el.empName.value.trim(),
         address: el.empAddress.value.trim(),
         status: el.empStatus.value,
@@ -1271,7 +1409,7 @@
         assignment: el.empAssignment.value.trim()
       };
 
-      if (!person.id || !person.name || !person.address || !person.assignment) return;
+      if (!person.id || !person.nim || !person.name || !person.address || !person.assignment) return;
 
       const duplicate = employees.some(item => item.id.toLowerCase() === person.id.toLowerCase() && item.id !== editingId);
       if (duplicate) {
@@ -1297,6 +1435,11 @@
       if (!button) return;
       const id = button.dataset.id;
       const employees = getEmployees();
+
+      if (button.dataset.action === "view") {
+        const person = employees.find(item => item.id === id);
+        if (person) openViewModal(person);
+      }
 
       if (button.dataset.action === "edit") {
         const person = employees.find(item => item.id === id);
@@ -1325,9 +1468,9 @@
     el.btnExport.addEventListener("click", () => {
       const employees = getEmployees();
       const study = CASE_STUDIES[activeCase];
-      const headers = ["ID", "Nama Lengkap", "Alamat", study.roleLabel, study.assignmentLabel, "Kehadiran", "Status"];
+      const headers = ["ID", "NIM", "Nama Lengkap", "Alamat", study.roleLabel, study.assignmentLabel, "Kehadiran", "Status"];
       const rows = employees.map(person => [
-        person.id, person.name, person.address || "-", person.role, person.assignment,
+        person.id, person.nim || "-", person.name, person.address || "-", person.role, person.assignment,
         person.attendance + "%", person.status
       ]);
       const csv = [headers, ...rows]
